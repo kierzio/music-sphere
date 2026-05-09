@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBERPUNK MUSIC SPHERE</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a1a 50%, #0a0a1a 100%);
+            font-family: 'Orbitron', monospace;
+            cursor: move;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(0, 212, 255, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 0, 107, 0.03) 0%, transparent 50%),
+                linear-gradient(45deg, transparent 49%, rgba(0, 212, 255, 0.01) 50%, transparent 51%),
+                linear-gradient(-45deg, transparent 49%, rgba(255, 0, 107, 0.01) 50%, transparent 51%);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        #info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: rgba(0, 212, 255, 0.8);
+            font-size: 12px;
+            font-weight: 700;
+            pointer-events: none;
+            z-index: 100;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow:
+                0 0 5px rgba(0, 212, 255, 0.5),
+                0 0 10px rgba(0, 212, 255, 0.3),
+                0 0 15px rgba(0, 212, 255, 0.1);
+        }
+
+        #atmosphere-controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .atmosphere-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: rgba(255, 255, 255, 0.9);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 16px;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .atmosphere-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.25);
+            color: rgba(255, 255, 255, 1);
+            transform: scale(1.05);
+        }
+
+        .atmosphere-btn.active {
+            background: rgba(0, 255, 255, 0.15);
+            border-color: rgba(0, 255, 255, 0.4);
+            color: rgba(0, 255, 255, 1);
+            transform: scale(1.05);
+        }
+
+        #controls {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 25px;
+            z-index: 100;
+        }
+
+        .control-btn {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: rgba(255, 255, 255, 0.9);
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            backdrop-filter: blur(10px);
+            font-family: 'Orbitron', monospace;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.25);
+            color: rgba(255, 255, 255, 1);
+        }
+
+        .control-btn.active {
+            background: rgba(0, 255, 255, 0.15);
+            border-color: rgba(0, 255, 255, 0.4);
+            color: rgba(0, 255, 255, 1);
+        }
+
+        #title {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: rgba(0, 212, 255, 0.1);
+            text-shadow:
+                0 0 20px rgba(0, 212, 255, 0.1),
+                0 0 40px rgba(0, 212, 255, 0.05);
+            pointer-events: none;
+            z-index: 1;
+            transition: all 0.5s ease;
+        }
+
+        canvas {
+            display: block;
+            filter: drop-shadow(0 0 20px rgba(0, 212, 255, 0.1));
+        }
+
+        /* Starfield Background */
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        #starfield.active {
+            opacity: 1;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+            box-shadow: 0 0 3px rgba(255, 255, 255, 0.5);
+        }
+
+        .star.bright {
+            width: 3px;
+            height: 3px;
+            background: rgba(0, 255, 255, 1);
+            box-shadow: 0 0 8px rgba(0, 255, 255, 0.8);
+        }
+
+        .star.distant {
+            width: 1px;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.6);
+            animation-duration: 5s;
+            box-shadow: 0 0 2px rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Laser Beam Effects */
+        #lasers {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+
+        #lasers.active {
+            opacity: 1;
+        }
+
+        .laser-beam {
+            position: absolute;
+            width: 3px;
+            height: 100vh;
+            background: linear-gradient(to bottom,
+                rgba(0, 255, 255, 1) 0%,
+                rgba(0, 255, 255, 0.8) 20%,
+                rgba(0, 255, 255, 0.4) 40%,
+                transparent 70%);
+            transform-origin: top;
+            animation: laser-sweep 4s infinite ease-in-out;
+            box-shadow: 0 0 6px rgba(0, 255, 255, 0.6);
+        }
+
+        .laser-beam.pink {
+            background: linear-gradient(to bottom,
+                rgba(255, 0, 255, 1) 0%,
+                rgba(255, 0, 255, 0.8) 20%,
+                rgba(255, 0, 255, 0.4) 40%,
+                transparent 70%);
+            animation-delay: -2s;
+            box-shadow: 0 0 6px rgba(255, 0, 255, 0.6);
+        }
+
+        .laser-beam.blue {
+            background: linear-gradient(to bottom,
+                rgba(0, 150, 255, 1) 0%,
+                rgba(0, 150, 255, 0.8) 20%,
+                rgba(0, 150, 255, 0.4) 40%,
+                transparent 70%);
+            animation-delay: -1s;
+            box-shadow: 0 0 6px rgba(0, 150, 255, 0.6);
+        }
+
+        @keyframes laser-sweep {
+            0% { transform: translateX(-10px) rotate(-5deg); opacity: 0.6; }
+            25% { transform: translateX(0px) rotate(0deg); opacity: 1; }
+            50% { transform: translateX(10px) rotate(5deg); opacity: 0.8; }
+            75% { transform: translateX(0px) rotate(0deg); opacity: 1; }
+            100% { transform: translateX(-10px) rotate(-5deg); opacity: 0.6; }
+        }
+    </style>
+</head>
+  <body>
+    <div id="starfield"></div>
+    <div id="lasers"></div>
+    <div id="title">kierz.io</div>
+    <div id="info">Mouse to rotate • Scroll to zoom • Experience the future</div>
+    <div id="atmosphere-controls">
+        <button class="atmosphere-btn" id="starsBtn" title="Toggle Stars">✦</button>
+        <button class="atmosphere-btn" id="lasersBtn" title="Toggle Lights">💡</button>
+    </div>
+    <div id="controls">
+        <button class="control-btn" id="toggleBtn">EXPAND</button>
+        <button class="control-btn" id="pulseBtn">PULSE</button>
+        <button class="control-btn" id="spiralBtn">SPIRAL</button>
+        <button class="control-btn" id="colorBtn">WAVE</button>
+    </div>
+
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "postprocessing": "https://cdn.jsdelivr.net/npm/postprocessing@6.36.0/build/index.js"
+      }
+    }
+    </script>
+    <script type="module">
+        import * as THREE from 'three';
+        import {
+            EffectComposer, RenderPass, EffectPass, BloomEffect, VignetteEffect, KernelSize
+        } from 'postprocessing';
+
+        // Scene setup with cyberpunk atmosphere
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+
+        // Enhanced renderer for cyberpunk effects
+        const renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            alpha: true,
+            powerPreference: "high-performance"
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.setClearColor(0x000000, 0.9);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        document.body.appendChild(renderer.domElement);
+
+        // Postprocessing setup — Bloom + Vignette matching the live React version
+        let composer = null;
+        try {
+            composer = new EffectComposer(renderer);
+            composer.addPass(new RenderPass(scene, camera));
+            const bloom = new BloomEffect({
+                intensity: 0.85,
+                luminanceThreshold: 0.22,
+                luminanceSmoothing: 0.45,
+                mipmapBlur: true,
+                kernelSize: KernelSize.LARGE,
+            });
+            const vignette = new VignetteEffect({ darkness: 0.45, offset: 0.4 });
+            composer.addPass(new EffectPass(camera, bloom, vignette));
+        } catch (err) {
+            console.error('[MusicSphere] Postprocessing failed to initialise:', err);
+            composer = null;
+        }
+
+        // Cyberpunk neon colors - alternating blue and pink
+        const neonBlue = 0x00d4ff;
+        const neonPink = 0xff006b;
+        const neonColors = [neonBlue, neonPink];
+
+        // 60 Electronic Music Artists with cyberpunk neon theme
+        const musicArtists = [
+            'David Guetta', 'MORTEN', 'Fisher', 'The Martinez Brothers', 'Tale Of Us',
+            'Black Coffee', 'Honey Dijon', 'Peggy Gou', 'Solardo', 'Carl Cox',
+            'Jamie Jones', 'Marco Carola', 'Loco Dice', 'CamelPhat', 'Adam Beyer',
+            'Patrick Topping', 'Claptone', 'ANNA', 'Kölsch', 'Stephan Bodzin',
+            'Dixon', 'Adriatique', 'Mind Against', 'ARTBAT', 'Maceo Plex',
+            'Amelie Lens', 'Charlotte de Witte', 'Ben Böhmer', 'Gorgon City', 'Nora En Pure',
+            'Damian Lazarus', 'Vintage Culture', 'Seth Troxler', 'Joseph Capriati', 'Bicep',
+            'Franky Wah', 'Nic Fanciulli', 'Bedouin', 'Bob Moses', 'Recondite',
+            'Dennis Ferrer', 'Franky Rizardo', 'RÜFÜS DU SOL', 'Purple Disco Machine', 'Eli & Fur',
+            'Hot Since 82', 'Dom Dolla', 'John Summit', 'Mochakk', 'Guy Gerber',
+            'Enzo Siragusa', 'Massano', 'WhoMadeWho', 'Eats Everything', 'Pablo Fierro',
+            'Miss Monique', 'TSHA', 'Joris Voorn', 'Sven Väth', 'Henrik Schwarz'
+        ];
+
+        // Create cyberpunk text sprites with neon glow
+        function createCyberpunkTextSprite(text, index) {
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+
+            // High-res canvas for sharp neon text
+            const baseSize = 320;
+            const scaleFactor = 3;
+            canvas.width = baseSize * scaleFactor;
+            canvas.height = 80 * scaleFactor;
+
+            context.scale(scaleFactor, scaleFactor);
+            context.imageSmoothingEnabled = false;
+
+            // Cyberpunk neon color - alternating blue and pink
+            const color = neonColors[index % 2];
+            const colorHex = '#' + color.toString(16).padStart(6, '0');
+
+            // Enhanced neon glow effect
+            context.font = 'bold 28px "Orbitron", monospace';
+            context.textAlign = 'center';
+            context.textBaseline = 'middle';
+
+            // Multiple glow layers for intense neon effect
+            const glowLayers = [
+                { blur: 20, alpha: 0.3 },
+                { blur: 15, alpha: 0.5 },
+                { blur: 10, alpha: 0.7 },
+                { blur: 5, alpha: 0.9 }
+            ];
+
+            glowLayers.forEach(layer => {
+                context.shadowColor = colorHex;
+                context.shadowBlur = layer.blur;
+                context.shadowOffsetX = 0;
+                context.shadowOffsetY = 0;
+                context.globalAlpha = layer.alpha;
+                context.fillStyle = colorHex;
+                context.fillText(text, baseSize/2, 40);
+            });
+
+            // Final bright core
+            context.globalAlpha = 1;
+            context.shadowBlur = 0;
+            context.fillStyle = '#ffffff';
+            context.fillText(text, baseSize/2, 40);
+
+            // Create texture with maximum quality
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.minFilter = THREE.LinearFilter;
+            texture.magFilter = THREE.LinearFilter;
+            texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+            texture.generateMipmaps = false;
+
+            const material = new THREE.SpriteMaterial({
+                map: texture,
+                transparent: true,
+                opacity: 0.95,
+                sizeAttenuation: true,
+                alphaTest: 0.01
+            });
+
+            const sprite = new THREE.Sprite(material);
+            sprite.scale.set(5, 1.25, 1);
+
+            return sprite;
+        }
+
+        // Create cyberpunk artist objects
+        const artistObjects = [];
+        const group = new THREE.Group();
+
+        musicArtists.forEach((artist, index) => {
+            const sprite = createCyberpunkTextSprite(artist, index);
+
+            // Perfect Fibonacci sphere positioning
+            const phi = Math.acos(1 - 2 * (index + 0.5) / musicArtists.length);
+            const theta = Math.PI * (1 + Math.sqrt(5)) * (index + 0.5);
+
+            sprite.userData = {
+                originalX: 20 * Math.sin(phi) * Math.cos(theta),
+                originalY: 20 * Math.sin(phi) * Math.sin(theta),
+                originalZ: 20 * Math.cos(phi),
+                compactX: 14 * Math.cos((index / musicArtists.length) * Math.PI * 2),
+                compactY: 14 * Math.sin((index / musicArtists.length) * Math.PI * 2),
+                compactZ: 0,
+                color: neonColors[index % 2],
+                index: index,
+                animationDelay: index * 0.02 // Staggered animation
+            };
+
+            // Start in compact position
+            sprite.position.set(
+                sprite.userData.compactX,
+                sprite.userData.compactY,
+                sprite.userData.compactZ
+            );
+
+            group.add(sprite);
+            artistObjects.push(sprite);
+        });
+
+        scene.add(group);
+        camera.position.z = 35;
+
+        // Animation states
+        let isExpanded = false;
+        let isPulsing = false;
+        let isSpiraling = false;
+        let isColorWave = false;
+        let expandStartTime = 0;
+        let showStars = false;
+        let showLasers = false;
+
+        // Enhanced mouse controls
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetRotationX = 0;
+        let targetRotationY = 0;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX - window.innerWidth / 2) / window.innerWidth;
+            mouseY = (event.clientY - window.innerHeight / 2) / window.innerHeight;
+        });
+
+        document.addEventListener('wheel', (event) => {
+            event.preventDefault();
+            camera.position.z += event.deltaY * 0.1;
+            camera.position.z = Math.max(15, Math.min(70, camera.position.z));
+        });
+
+        // Cyberpunk animation controls
+        document.getElementById('toggleBtn').addEventListener('click', () => {
+            isExpanded = !isExpanded;
+            expandStartTime = performance.now();
+            document.getElementById('toggleBtn').textContent = isExpanded ? 'COLLAPSE' : 'EXPAND';
+            document.getElementById('toggleBtn').classList.toggle('active', isExpanded);
+
+            // Hide/show title during expand
+            const title = document.getElementById('title');
+            title.style.opacity = isExpanded ? '0' : '0.1';
+        });
+
+        document.getElementById('pulseBtn').addEventListener('click', () => {
+            isPulsing = !isPulsing;
+            document.getElementById('pulseBtn').classList.toggle('active', isPulsing);
+        });
+
+        document.getElementById('spiralBtn').addEventListener('click', () => {
+            isSpiraling = !isSpiraling;
+            document.getElementById('spiralBtn').classList.toggle('active', isSpiraling);
+        });
+
+        document.getElementById('colorBtn').addEventListener('click', () => {
+            isColorWave = !isColorWave;
+            document.getElementById('colorBtn').classList.toggle('active', isColorWave);
+        });
+
+        // Atmosphere effects
+        function createStarfield() {
+            const starfield = document.getElementById('starfield');
+            const starCount = 300;
+
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+
+                // Random positioning
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+
+                // Random star types
+                if (Math.random() < 0.15) {
+                    star.classList.add('bright');
+                } else if (Math.random() < 0.4) {
+                    star.classList.add('distant');
+                }
+
+                // Random animation delay
+                star.style.animationDelay = Math.random() * 3 + 's';
+
+                starfield.appendChild(star);
+            }
+        }
+
+        function createLasers() {
+            const lasers = document.getElementById('lasers');
+            const laserCount = 15;
+
+            for (let i = 0; i < laserCount; i++) {
+                const laser = document.createElement('div');
+                laser.className = 'laser-beam';
+
+                // Random positioning across the top
+                laser.style.left = (Math.random() * 100) + '%';
+
+                // Alternate between pink and blue (keeping only neon pink and blue)
+                if (i % 2 === 0) {
+                    laser.classList.add('pink');
+                } else {
+                    laser.classList.add('blue');
+                }
+
+                // Random animation delay
+                laser.style.animationDelay = (Math.random() * 4) + 's';
+
+                lasers.appendChild(laser);
+            }
+        }
+
+        // Initialize effects
+        createStarfield();
+        createLasers();
+
+        // Atmosphere controls
+        document.getElementById('starsBtn').addEventListener('click', () => {
+            showStars = !showStars;
+            document.getElementById('starfield').classList.toggle('active', showStars);
+            document.getElementById('starsBtn').classList.toggle('active', showStars);
+        });
+
+        document.getElementById('lasersBtn').addEventListener('click', () => {
+            showLasers = !showLasers;
+            document.getElementById('lasers').classList.toggle('active', showLasers);
+            document.getElementById('lasersBtn').classList.toggle('active', showLasers);
+        });
+
+        // Cyberpunk animation loop
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime();
+            const currentTime = performance.now();
+
+            // Sophisticated mouse-based rotation
+            targetRotationY = mouseX * Math.PI * 0.9;
+            targetRotationX = mouseY * Math.PI * 0.5;
+            group.rotation.y += (targetRotationY - group.rotation.y) * 0.1;
+            group.rotation.x += (targetRotationX - group.rotation.x) * 0.1;
+
+            // Cyberpunk auto-rotation
+            if (Math.abs(mouseX) < 0.01 && Math.abs(mouseY) < 0.01) {
+                group.rotation.y += 0.005;
+            }
+
+            // Animate each artist with cyberpunk effects
+            artistObjects.forEach((obj, index) => {
+                const userData = obj.userData;
+                const timeSinceExpand = (currentTime - expandStartTime) / 1000;
+
+                // Theatrical expand animation with staggered timing
+                let targetX, targetY, targetZ;
+                if (isExpanded) {
+                    const delay = userData.animationDelay;
+                    const progress = Math.max(0, Math.min(1, (timeSinceExpand - delay) / 0.8));
+                    const easeOut = 1 - Math.pow(1 - progress, 3);
+
+                    targetX = userData.compactX + (userData.originalX - userData.compactX) * easeOut;
+                    targetY = userData.compactY + (userData.originalY - userData.compactY) * easeOut;
+                    targetZ = userData.compactZ + (userData.originalZ - userData.compactZ) * easeOut;
+                } else {
+                    targetX = userData.compactX;
+                    targetY = userData.compactY;
+                    targetZ = userData.compactZ;
+                }
+
+                // Smooth position transitions
+                obj.position.x += (targetX - obj.position.x) * 0.15;
+                obj.position.y += (targetY - obj.position.y) * 0.15;
+                obj.position.z += (targetZ - obj.position.z) * 0.15;
+
+                // Lush cyberpunk pulse animation
+                if (isPulsing) {
+                    const pulsePhase = time * 3 + index * 0.08;
+                    const mainPulse = Math.sin(pulsePhase) * 0.3;
+                    const subPulse = Math.sin(pulsePhase * 2.5) * 0.1;
+                    const breathe = Math.sin(time * 0.8) * 0.06;
+                    const pulseScale = 1 + mainPulse + subPulse + breathe;
+
+                    obj.scale.set(5 * pulseScale, 1.25 * pulseScale, 1);
+
+                    // Opacity pulse for neon effect
+                    const opacityPulse = 0.7 + Math.sin(pulsePhase * 1.5) * 0.25;
+                    obj.material.opacity = opacityPulse;
+                } else {
+                    obj.scale.set(5, 1.25, 1);
+                    obj.material.opacity = 0.95;
+                }
+
+                // Faster cyberpunk spiral animation
+                if (isSpiraling && isExpanded) {
+                    const spiralPhase = time * 0.8 + index * 0.06; // Faster spiral
+                    const spiralRadius = Math.sqrt(userData.originalX * userData.originalX + userData.originalZ * userData.originalZ);
+                    const spiralAngle = Math.atan2(userData.originalZ, userData.originalX) + spiralPhase;
+
+                    obj.position.x = spiralRadius * Math.cos(spiralAngle);
+                    obj.position.z = spiralRadius * Math.sin(spiralAngle);
+                    obj.position.y = userData.originalY + Math.sin(spiralPhase * 2.5) * 4;
+                }
+
+                // Cyberpunk color wave animation
+                if (isColorWave) {
+                    const wavePhase = time * 1.2 + index * 0.1;
+                    const waveIntensity = Math.sin(wavePhase) * 0.5 + 0.5;
+
+                    // Blend between neon blue and pink
+                    const blueComponent = userData.color === neonBlue ? 1 - waveIntensity : waveIntensity;
+                    const pinkComponent = userData.color === neonPink ? 1 - waveIntensity : waveIntensity;
+
+                    const r = (0x00 * blueComponent + 0xff * pinkComponent) / 255;
+                    const g = (0xd4 * blueComponent + 0x00 * pinkComponent) / 255;
+                    const b = (0xff * blueComponent + 0x6b * pinkComponent) / 255;
+
+                    obj.material.color.setRGB(r, g, b);
+                } else {
+                    obj.material.color.setHex(userData.color);
+                }
+
+                // Cyberpunk breathing opacity
+                if (!isPulsing) {
+                    const breathingOpacity = 0.85 + Math.sin(time * 0.5 + index * 0.05) * 0.1;
+                    obj.material.opacity = breathingOpacity;
+                }
+
+                // Dynamic scaling based on position
+                if (!isPulsing) {
+                    const depthScale = 1 + (obj.position.z / 60) * 0.15;
+                    obj.scale.set(5 * depthScale, 1.25 * depthScale, 1);
+                }
+            });
+
+            if (composer) {
+                try {
+                    composer.render();
+                } catch (err) {
+                    console.error('[MusicSphere] composer failed, falling back', err);
+                    composer = null;
+                    renderer.render(scene, camera);
+                }
+            } else {
+                renderer.render(scene, camera);
+            }
+        }
+
+        animate();
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            composer?.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
